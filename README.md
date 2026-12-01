@@ -1,299 +1,195 @@
 # METAL REBELS
 
-Game hành động 2D side-scrolling Run-and-Gun kết hợp Action Platformer, phát triển bằng Unity. Người chơi điều khiển Marco đột nhập đảo Raven, chiến đấu với Black Viper, giải cứu con tin và phá hủy siêu vũ khí PROJECT TITAN.
-
-> **Trạng thái hiện tại:** project đang ở giai đoạn triển khai nền tảng. Đã có cấu trúc module và một số hợp đồng/dữ liệu trong `Core`; các module gameplay, prefab và scene chính vẫn đang được phát triển. `Assets/Scenes/SampleScene.unity` là scene mẫu duy nhất trong Build Settings, chưa phải màn chơi của game.
+Game hành động 2D side-scrolling Run-and-Gun kết hợp Action Platformer, phát triển bằng Unity (URP 2D). Người chơi điều khiển đặc nhiệm **Marco** đột nhập đảo Raven, chiến đấu với lực lượng Black Viper, giải cứu con tin và phá hủy siêu vũ khí **PROJECT TITAN** qua 3 màn chơi.
 
 ## Mục lục
 
 - [Thông tin project](#thông-tin-project)
-- [Bắt đầu làm việc](#bắt-đầu-làm-việc)
-- [Tổng quan game](#tổng-quan-game)
-- [Gameplay và quy tắc thiết kế](#gameplay-và-quy-tắc-thiết-kế)
-- [Cấu trúc project](#cấu-trúc-project)
-- [Phân công và quyền sở hữu](#phân-công-và-quyền-sở-hữu)
-- [Hợp đồng giữa các hệ thống](#hợp-đồng-giữa-các-hệ-thống)
-- [Quy trình làm việc và Git](#quy-trình-làm-việc-và-git)
-- [Tình trạng và việc còn thiếu](#tình-trạng-và-việc-còn-thiếu)
-- [Tài liệu tham khảo](#tài-liệu-tham-khảo)
+- [Cài đặt và chạy project](#cài-đặt-và-chạy-project)
+- [Hướng dẫn điều khiển](#hướng-dẫn-điều-khiển)
+- [Tổng quan gameplay & hệ thống đã triển khai](#tổng-quan-gameplay--hệ-thống-đã-triển-khai)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Kiến trúc giao tiếp giữa các module](#kiến-trúc-giao-tiếp-giữa-các-module)
+- [Phân công thành viên](#phân-công-thành-viên)
+- [Quy ước Git & Unity](#quy-ước-git--unity)
+- [Tài liệu liên quan](#tài-liệu-liên-quan)
+
+---
 
 ## Thông tin project
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Tên game | Metal Rebels |
-| Nhóm | Apex Group - Nhóm 8 |
+| Tên game | **Metal Rebels** |
+| Nhóm thực hiện | **Apex Group - Nhóm 8** (Khoa CNTT — Đại học Thủy Lợi) |
 | Thể loại | 2D Side-scrolling Run-and-Gun / Action Platformer |
 | Engine | Unity **6000.6.4f1** |
-| Render pipeline | Universal Render Pipeline 2D |
-| Input | Unity Input System |
-| Scene đang có trong Build Settings | `Assets/Scenes/SampleScene.unity` |
+| Render Pipeline | Universal Render Pipeline (URP 2D) |
+| Hệ thống Input | Unity Input System (`Assets/Settings/InputSystem_Actions.inputactions`) |
+| Repository | `https://github.com/Viethoang2005/Metal-Rebels.git` (nhánh chính: `main`) |
 
-Các package và phiên bản được khai báo tại `Packages/manifest.json`, khóa phiên bản dependency tại `Packages/packages-lock.json`. Không tự ý đổi phiên bản Unity hoặc package dùng chung nếu chưa trao đổi với nhóm.
+### Danh sách Scene trong Build Settings
 
-## Bắt đầu làm việc
+1. `Assets/_Project/Game/Scenes/MainMenu.unity` *(Scene khởi chạy)*
+2. `Assets/_Project/Game/Scenes/Level_01.unity` — **Màn 1: Đột nhập căn cứ Raven** (Boss: **Viper**)
+3. `Assets/_Project/Game/Scenes/Level_02.unity` — **Màn 2: Vượt rừng sâu** (Boss: **Cabrakan**)
+4. `Assets/_Project/Game/Scenes/Level_03.unity` — **Màn 3: Tổng tấn công** (Boss: **PROJECT TITAN**)
 
-### Yêu cầu
+---
 
-- Unity Hub và Unity Editor **6000.6.4f1**.
-- Git.
-- Git LFS. `.gitattributes` bật LFS cho một số loại asset như PNG, JPG, PSD, audio và model.
-- Kết nối mạng khi Unity tải các package khai báo trong manifest.
+## Cài đặt và chạy project
 
-### Clone và mở project
+### Yêu cầu môi trường
 
-Sau khi quản trị viên cung cấp URL GitHub và cấp quyền:
+- Unity Hub & Unity Editor **6000.6.4f1**
+- Git và **Git LFS** (`.gitattributes` cấu hình LFS cho asset ảnh, âm thanh và file nhị phân)
+
+### Clone và mở bằng Unity
 
 ```powershell
 git lfs install
-git clone <URL-repository>
-cd MetalRebels
+git clone https://github.com/Viethoang2005/Metal-Rebels.git
+cd Metal-Rebels
 git lfs pull
 ```
 
-Mở Unity Hub → **Add project from disk** → chọn thư mục vừa clone → mở bằng Unity **6000.6.4f1**. Chờ Unity import asset và khôi phục package trước khi bắt đầu chỉnh sửa.
+1. Mở **Unity Hub** → **Add** → **Add project from disk** → chọn thư mục `MetalRebels`.
+2. Mở project bằng phiên bản Unity **6000.6.4f1** và chờ Unity import tài nguyên, khôi phục package theo `Packages/manifest.json`.
+3. Để chơi trọn vẹn luồng Main Menu, âm thanh (`AudioManager`) và lưu tiến trình, mở scene `Assets/_Project/Game/Scenes/MainMenu.unity` và nhấn **Play**.
 
-Để cập nhật nhánh hiện tại:
+---
 
-```powershell
-git pull
-git lfs pull
-```
+## Hướng dẫn điều khiển
 
-Trước khi pull, commit hoặc lưu riêng thay đổi đang làm dở. Không xóa thư mục `Library` trong khi Unity đang mở project.
+Xử lý tập trung tại `PlayerInputHandler.cs` (hỗ trợ bàn phím, chuột và gamepad):
 
-### Input Actions hiện có
-
-Asset `Assets/Settings/InputSystem_Actions.inputactions` có các action map `Player` và `UI`. Các binding Player hiện gồm:
-
-| Action | Binding bàn phím hiện có |
+| Phím / Thao tác | Chức năng |
 |---|---|
-| `Move` | WAD hoặc phím mũi tên |
-| `Attack` | J |
-| `Jump` | Space |
-| `Crouch` | C |
-| `Interact` | E | (cứu con tin)
-| `Grenade` | G |
-| `Select Weapon` | 1 / 2 / 3 / 4| (1: Súng lục, 2: Shotgun, 3: Súng trường, 4: Rocket(nếu có), 5: Lựu đạn )
-| `Pause` | ESC hoặc P |
+| `A` / `D` hoặc `Mũi tên Trái` / `Phải` | Di chuyển sang trái / phải |
+| `W` hoặc `Mũi tên Lên` | Ngắm bắn thẳng lên trên |
+| `S` hoặc `Mũi tên Xuống` | Ngắm bắn xuống dưới (khi đang trên không) |
+| `C` | Ngồi né đạn (hạ thấp hitbox) và bắn thấp |
+| `Space` | Nhảy (hỗ trợ coyote time & jump buffer) |
+| `J` / `Enter` / `Chuột trái` | Bắn súng (nhấp hoặc giữ phím) |
+| `G` | Ném lựu đạn (nổ sau 3 giây, bán kính 3m) |
+| `R` | Nạp đạn cho vũ khí hiện tại |
+| `E` | Giải cứu con tin |
+| `1` / `2` / `3` / `4` | Chọn nhanh vũ khí (`Pistol`, `Shotgun`, `Assault Rifle`, `Rocket Launcher`) |
+| `Q` / `Tab` / `Con lăn chuột` | Chuyển đổi vũ khí trước / sau |
+| `ESC` | Tạm dừng / mở menu Pause trong màn chơi |
 
-Input Actions cũng có binding gamepad/thiết bị khác. Hãy dùng asset hiện có thay vì tạo bộ input trùng lặp. Nếu cần đổi action hoặc binding, báo nhóm trước vì Player, UI và scene có thể dùng chung asset này. Cách xử lý aim, bắn nhiều hướng và điều khiển trên từng thiết bị cần được kiểm tra trong gameplay thực tế.
+---
 
-## Tổng quan game
+## Tổng quan gameplay & hệ thống đã triển khai
 
-### Cốt truyện
+### 1. Nhân vật Marco (`Module_Player`)
+- **Sinh tồn:** `100 HP` mỗi mạng, tổng `3 mạng`. Khi mất 1 mạng sẽ hồi sinh tại checkpoint gần nhất với đầy `100 HP` và `2 giây` bất tử; sau khi nhận sát thương có `1 giây` bất tử nhấp nháy.
+- **Vũ khí & trang bị** (`Assets/_Project/Core/Data/Weapon_*.asset` & `PlayerCombat.cs`):
 
-Tổ chức quân sự Black Viper chiếm đảo Raven, bắt giữ các nhà khoa học và ép họ hoàn thiện PROJECT TITAN, một siêu vũ khí có thể phá hủy các căn cứ quân sự. Marco, một chiến binh đặc nhiệm, được cử đột nhập đơn độc vào đảo, phá vỡ hệ thống phòng thủ, giải cứu con tin và phá hủy lõi TITAN trước khi vũ khí được kích hoạt.
+| Vũ khí / Trang bị | Sát thương | Nhịp bắn | Băng đạn | Đạn dự trữ tối đa | Nạp đạn | Ghi chú |
+|---|---:|---:|---:|---:|---:|---|
+| **Pistol** | 20 | 2 phát/s | Vô hạn | Vô hạn | Không | Vũ khí mặc định |
+| **Shotgun** | 50 | 1 phát/s | 8 | 30 | 3 giây | Nổ tầm gần bán kính 1.5m |
+| **Assault Rifle** | 15 | 5 phát/s | 30 | 120 | 1.5 giây | Súng trường bắn liên thanh |
+| **Rocket Launcher** | 100 | 0.5 phát/s | 1 | 5 | 2 giây | Bắn ngang, nổ bán kính 3m |
+| **Lựu đạn (`G`)** | 30 | Theo lượt ném | 1 quả/lần | Tối đa 5 quả | Không | Nổ sau 3s, bán kính 3m |
 
-### Vòng lặp chính
+### 2. Kẻ địch & Boss (`Module_Enemies`)
 
-**Di chuyển → Quan sát → Bắn → Né tránh → Tiêu diệt địch → Thu thập vật phẩm → Vượt khu vực → Đánh boss.**
-
-Người chơi chủ động nhấn nút để bắn; nhân vật không tự động khai hỏa. Người chơi có thể di chuyển, nhảy, ngồi, đổi hướng bắn, đổi vũ khí, dùng lựu đạn, phá vật thể và giải cứu con tin.
-
-### Tiến trình màn chơi dự kiến
-
-1. **Màn 1 - Đột nhập đảo Raven:** bãi biển, chiến hào và công sự; kết thúc bằng boss xe bọc thép Viper-01.
-2. **Màn 2 - Rừng rậm tử thần:** rừng nhiệt đới, lính và robot; kết thúc bằng robot Hunter.
-3. **Màn 3 - Tổng tấn công:** căn cứ trung tâm Black Viper; đánh bại PROJECT TITAN và phá hủy lõi năng lượng.
-
-Mỗi màn dự kiến kết hợp giao tranh tự do, vật phẩm/thùng phá hủy, con tin, Event Lock và boss. Event Lock dừng camera/khóa lối đi cho đến khi các wave được xử lý. Boss dự kiến có ít nhất hai phase; phase sau bắt đầu khi HP xuống dưới 50%.
-
-## Gameplay và quy tắc thiết kế
-
-Các thông số dưới đây là **mục tiêu thiết kế trong đề cương**, chưa đồng nghĩa chúng đã được triển khai hoặc cân bằng trong Unity. Nếu gameplay thực tế cần thay đổi, ghi nhận thay đổi để nhóm cập nhật đề cương và README.
-
-### Marco
-
-- 3 mạng; HP tối đa mỗi mạng: 100.
-- Mất HP khi trúng đòn; hồi sinh tại checkpoint với 100 HP.
-- Bất tử sau khi nhận sát thương: 1 giây; sau hồi sinh: 2 giây.
-- Trong thời gian bất tử có hiệu ứng nhấp nháy; đề cương quy định Marco không thể bắn trong thời gian này.
-- Vật phẩm hồi máu khôi phục 30 HP.
-
-### Vũ khí và đạn
-
-| Vũ khí | Sát thương thiết kế | Nhịp bắn tối đa | Đạn tối đa | Băng đạn | Nạp đạn |
-|---|---:|---:|---:|---:|---:|
-| Súng lục | 20/viên | 2 viên/giây | Vô hạn | Không áp dụng | Không áp dụng |
-| Shotgun | 50/phát | 1 phát/giây | 30 | 8 | 3 giây |
-| Súng trường | 15/viên | 5 viên/giây | 120 | 30 | 1,5 giây |
-| Rocket | 100/vụ nổ | 1 quả/2 giây | 5 | 1 | 2 giây |
-| Lựu đạn | 30/quả | Theo lần ném | 5 quả | Mỗi lần ném 1 quả | Không áp dụng |
-
-Lựu đạn nổ sau 3 giây, bán kính thiết kế 3 m. Vũ khí đặc biệt có đạn giới hạn; khi hết đạn, người chơi có thể quay về súng lục cơ bản.
-
-### Kẻ địch và boss
-
-| Đối tượng | HP thiết kế | Sát thương/đòn đánh thiết kế |
+| Loại địch / Boss | HP | Hành vi & đòn tấn công |
 |---|---:|---|
-| Lính thường | 30 | 20 |
-| Lính xe | 70 | 30 |
-| Viper-01 (boss màn 1) | 600 | Súng máy: 20; pháo: 35 |
-| Hunter (boss màn 2) | 900 | Cận chiến: 25; tên lửa: 35; laser: 45 |
-| PROJECT TITAN (boss cuối) | 1500 | Tên lửa: 35; laser: 45 |
+| **Lính bộ** (`Enemy_Rifle_Walk`) | 30 | Tuần tra, phát hiện người chơi và bắn đạn thẳng (`EnemyBullet`) |
+| **Lính xe máy** (`Enemy_Biker`) | 70 | Lao tới húc gây sát thương va chạm |
+| **Xe tăng** (`Enemy_Tank`) | 120 | Tuần tra và bắn đạn pháo quỹ đạo parabol (`MortarBullet`) |
+| **Boss 1 — Viper** (`Boss_Level1`) | 600 | Phase 1 bắn đạn chùm; dưới 50% HP chuyển Phase 2 nhảy áp sát (`Boss1Jump`) & đấm cận chiến (`Boss1Melee`) |
+| **Boss 2 — Cabrakan** (`Boss_Level2`) | 900 | Phase 1 thả `Boss2Pod`; dưới 50% HP mở Phase 2 bắn tia laser dọc (`Boss2Laser`) và tia tỏa từ lõi (`Boss2Core`) |
+| **Boss 3 — PROJECT TITAN** (`Boss_Level3`) | 1500 | Laser mắt quét (`Boss3EyeLaser`), loạt tên lửa (`Boss3MissileBarrage`), dưới 50% HP vào Phase 2 quá tải & tay xung điện (`Boss3ShockArm`) |
 
-AI địch có thể gồm trạng thái canh/tuần tra, phát hiện Marco, tấn công, nhận sát thương và bị hạ. Hành vi cụ thể tùy từng loại; không để UI hoặc Level sửa trực tiếp trạng thái nội bộ của AI.
+### 3. Môi trường & Sự kiện màn chơi (`Module_Environment`)
+- **Khóa màn hình (`EventLockTrigger` + `EventLockBarrier` + `WaveManager`):**
+  - Khi Marco bước vào vùng khóa, camera cố định tại điểm khóa và dựng 2 rào chắn sát rìa khung hình.
+  - Quái xuất hiện theo các đợt (`WaveManager`) và tự động tiến từ ngoài mép vào trong khung hình trước khi giao chiến.
+  - Nếu người chơi mất mạng trong lúc đang khóa màn hình hoặc đấu Boss, camera tự mở khóa về lại Marco ở checkpoint, mở lại rào chắn và reset đợt quái / đấu trường Boss.
+- **Checkpoint:** Bố trí checkpoint giữa màn, ngay trước khu vực Event Lock và ngay trước cửa Boss Arena ở cả 3 màn.
+- **Thùng tiếp tế & Con tin:** Thùng gỗ (`BreakableObject`) chứa vật phẩm hồi máu (`+30 HP`) và đạn các loại vũ khí (bố trí sẵn dãy thùng tiếp tế ngay trước phòng Boss ở cả 3 màn). Con tin (`HostageController`) giải cứu bằng phím `E` để nhận vật phẩm thưởng.
 
-### Vật phẩm
+### 4. Giao diện, Điều phối & Âm thanh (`Core/Managers` & `Module_SystemUI`)
+- **Main Menu (`MainMenuController`):** Chiến dịch mới, Chọn màn chơi (mở khóa theo tiến độ `UnlockedMission`), Cài đặt âm lượng tổng (`MasterVolume`) & bảng Hướng dẫn phím thao tác, Thông tin nhóm, Thoát game.
+- **HUD trong màn chơi (`GameHUD_Canvas.prefab` & `HUDController`):**
+  - Góc trên trái: Tên nhân vật, số mạng, thanh HP, vũ khí hiện tại, số đạn / biểu tượng vô cực `∞`, số lựu đạn.
+  - Góc trên phải: Tên nhiệm vụ (`ACTIVE MISSION`) và nút Pause.
+  - Giữa phía trên: Thanh máu Boss (`BossHealthBox`) tự động hiện khi giao chiến Boss (`Viper`, `Cabrakan`, `PROJECT TITAN`).
+  - Popup: `PausePanel`, `GameOverPanel`, `VictoryPanel` (hỗ trợ chuyển màn tiếp theo / chơi lại / về Main Menu).
+- **Âm thanh (`AudioManager`):** Nhạc nền Main Menu, nhạc nền đấu Boss (`nhac_nen_danh_boss`), SFX bắn cho từng loại vũ khí (`Pistol`, `Shotgun`, `Rifle`, `Rocket Launcher`), ném lựu đạn, tiếng nổ (`Explosion`) và nút bấm UI.
 
-| Vật phẩm | Tác dụng thiết kế |
-|---|---|
-| HP | Hồi 30 HP |
-| Đạn shotgun | +20 viên shotgun |
-| Đạn súng trường | +30 viên |
-| Rocket | Nhận vũ khí Rocket và 1 viên |
-| Đạn Rocket | +2 viên |
-| Lựu đạn | +2 quả |
+---
 
-Vật phẩm có thể xuất hiện từ thùng phá hủy hoặc phần thưởng giải cứu con tin. Checkpoint lưu vị trí hồi sinh gần nhất. Pause phải tạm dừng gameplay và cho phép tiếp tục, khởi động lại, chỉnh thiết lập hoặc quay về menu.
-
-## Cấu trúc project
+## Cấu trúc thư mục
 
 ```text
 MetalRebels/
 ├── .gitattributes
 ├── .gitignore
+├── METAL REBELS.md                   # Tài liệu đề cương & thiết kế gốc
+├── WORKFLOW.md                       # Quy ước hợp đồng & phối hợp nhóm
 ├── README.md
-├── WORKFLOW.md
-├── METAL REBELS.md
 ├── Packages/
 │   ├── manifest.json
 │   └── packages-lock.json
 ├── ProjectSettings/
 └── Assets/
-    ├── _Project/
-    │   ├── Core/
-    │   │   ├── Interfaces/     # Hợp đồng giữa gameplay, hiện có IDamageable
-    │   │   ├── Events/         # Thông báo dùng chung, hiện có GameEvents, PlayerEvents
-    │   │   ├── Data/           # ScriptableObject/data, hiện có WeaponData
-    │   │   └── Shared/         # Asset dùng chung; thống nhất trước khi thêm/sửa
-    │   ├── Module_Player/
-    │   │   ├── Scripts/
-    │   │   ├── Prefabs/
-    │   │   ├── Animations/
-    │   │   └── Sandbox_VietHoang.unity       # Scene test cục bộ, không commit
-    │   ├── Module_Enemies/
-    │   │   ├── Scripts/
-    │   │   ├── Prefabs/
-    │   │   ├── Animations/
-    │   │   └── Sandbox_QuangHoang.unity      # Scene test cục bộ, không commit
-    │   ├── Module_Environment/
-    │   │   ├── Scripts/
-    │   │   ├── Prefabs/
-    │   │   ├── Maps/
-    │   │   └── Sandbox_HuuHieu.unity         # Scene test cục bộ, không commit
-    │   ├── Module_SystemUI/
-    │   │   ├── Scripts/
-    │   │   ├── Prefabs/
-    │   │   ├── Audio/
-    │   │   └── Sandbox_ThaiHieu.unity        # Scene test cục bộ, không commit
-    │   └── Game/
-    │       └── Scenes/                       # Scene chính; chỉ Lê Hữu Hiệu chỉnh sửa
-    │           ├── MainMenu.unity            # Dự kiến
-    │           ├── Level_01.unity            # Dự kiến
-    │           ├── Level_02.unity            # Dự kiến
-    │           └── Level_03.unity            # Dự kiến
-    ├── Scenes/
-    │   └── SampleScene.unity                 # Scene hiện tại trong Build Settings
-    ├── Settings/                              # URP, Input Actions và cấu hình scene
-    └── Welcome/                               # Tài nguyên template Unity
+    ├── Settings/                     # URP 2D & InputSystem_Actions.inputactions
+    └── _Project/
+        ├── Core/
+        │   ├── Data/                 # WeaponData.cs & ScriptableObject 4 vũ khí
+        │   ├── Events/               # GameEvents.cs, PlayerEvents.cs
+        │   ├── Interfaces/           # IDamageable.cs, IPickupCollector.cs
+        │   ├── Managers/             # GameManager.cs
+        │   └── Shared/               # AutoDestroyFX.cs, tài nguyên dùng chung
+        ├── Game/
+        │   └── Scenes/               # MainMenu.unity, Level_01.unity, Level_02.unity, Level_03.unity
+        ├── Module_Player/            # Điều khiển, chiến đấu, đạn/nổ của Marco, sprites & animations
+        ├── Module_Enemies/           # AI lính, xe tăng, 3 Boss, prefabs & animations
+        ├── Module_Environment/       # CameraFollow2D, LevelManager, EventLock, WaveManager, Checkpoint, Hostage, Breakable
+        └── Module_SystemUI/          # MainMenuController, HUDController, AudioManager, GameHUD_Canvas.prefab, Audio
 ```
 
-Các tên `Sandbox_*.unity` và scene chính liệt kê ở trên là quy ước/kế hoạch; chúng chưa được tạo trong repository. `.gitignore` loại trừ sandbox cá nhân cùng `.meta` của chúng. Không đưa scene sandbox vào Build Settings.
+---
 
-Asset chỉ được đặt theo module sở hữu. Nếu cần một loại thư mục mới, thành viên sở hữu module tạo trong module đó bằng Unity Editor. Không tạo cây `Project/` thứ hai; nội dung game thuộc `Assets/_Project/`.
+## Kiến trúc giao tiếp giữa các module
 
-### Tài nguyên Core đã có
+Các module không phụ thuộc trực tiếp vào chi tiết nội bộ của nhau mà giao tiếp qua `Core`:
 
-- `Core/Interfaces/IDamageable.cs`: có `IDamageable.TakeDamage(int damageAmount)`.
-- `Core/Data/WeaponData.cs`: ScriptableObject cấu hình loại/tên vũ khí, projectile, sát thương, fire rate, đạn, nạp đạn và vụ nổ. Tạo asset bằng menu **MetalRebels → Data → WeaponData**.
-- `Core/Events/PlayerEvents.cs`: các Action thông báo HP, mạng, chết/hồi sinh, vũ khí và đạn.
-- `Core/Events/GameEvents.cs`: các Action cho Event Lock, boss, game over và pause.
-
-`WeaponData` hiện chỉ có giá trị mặc định chung trong code, chưa có asset cấu hình cho từng loại súng. Hãy dùng bảng thông số ở trên làm mục tiêu khi tạo data; không xem giá trị mặc định là cân bằng cuối cùng. Các event trong `PlayerEvents`/`GameEvents` hiện khai báo bằng `Action` field tĩnh; khi đăng ký, luôn hủy đăng ký tương ứng và trao đổi trước khi đổi tên/tham số.
-
-## Phân công và quyền sở hữu
-
-Mỗi module có một người chịu trách nhiệm chính. Thành viên có thể phối hợp, nhưng không tự ý sửa file hoặc scene đang do người khác sở hữu.
-
-| Thành viên | Vùng sở hữu | Công việc và bàn giao |
+| Nguồn | Đích | Cơ chế giao tiếp |
 |---|---|---|
-| Trương Quang Việt Hoàng (nhóm trưởng) | `Assets/_Project/Module_Player/` | Điều khiển Marco, chiến đấu, vũ khí, projectile người chơi, HP, mạng sống, sát thương và hồi sinh. Tạo/duy trì asset player trong `Core` cùng nhóm. |
-| Triệu Quang Hoàng | `Assets/_Project/Module_Enemies/` | Lính/xe/robot, AI, HP, đạn địch, boss và phase. Bàn giao prefab có collider, damage, scripts và dependency rõ ràng. |
-| Lê Hữu Hiệu | `Assets/_Project/Module_Environment/` và `Assets/_Project/Game/Scenes/` | Tilemap/map, camera, Event Lock, wave spawner, checkpoint, hostage, breakable, item placement; là người duy nhất chỉnh sửa scene chính và quản lý danh sách scene build. |
-| Lê Thái Hiếu | `Assets/_Project/Module_SystemUI/` | HUD, menu, Game Manager/Game Flow, thắng/thua, pause, chuyển scene, audio, kiểm thử luồng tổng và đóng gói build. Phối hợp với owner Core khi cần event/data chung. |
+| Đạn / Vụ nổ / Cận chiến | Player, Enemy, Boss, Thùng gỗ | Interface `IDamageable.TakeDamage(int)` |
+| Vật phẩm (`ItemPickup`) | Player | Interface `IPickupCollector.TryCollect(PickupType, int)` |
+| Player / Enemy / Boss | HUD & AudioManager | `PlayerEvents` (`OnHealthChanged`, `OnWeaponChanged`, `OnAmmoChanged`, `OnGrenadeChanged`, `OnWeaponFired`, `OnPlaySFX`, `OnBossBattleChanged`, `OnBossHealthChanged`, ...) |
+| EventLock / Boss / Level | `LevelManager` & `GameManager` | `GameEvents` (`OnEventLockStart`, `OnEventLockCleared`, `OnBossKilled`, `OnGameOver`) nối tới `PlayerEvents` (`OnMissionCompleted`, `OnAllLivesLost`) |
 
-`Core` là vùng dùng chung, không thuộc quyền sửa độc quyền của một module. Nhóm trưởng điều phối thay đổi interface, event và data dùng chung; người sửa cần thông báo trước cho các module phụ thuộc.
+---
 
-### Quy tắc về scene
+## Phân công thành viên
 
-- Scene test cá nhân đặt ở gốc module, tên `Sandbox_<TenThanhVien>.unity`; dùng để thử prefab/hành vi độc lập. Các scene này không được commit.
-- `Assets/_Project/Game/Scenes/` chỉ chứa scene chính như Main Menu và ba level. Chỉ Lê Hữu Hiệu chỉnh sửa scene chính.
-- Các thành viên khác phát triển prefab/config riêng và bàn giao cho Hữu Hiệu tích hợp vào scene chính.
-- `Assets/Scenes/SampleScene.unity` là scene template hiện được bật trong Build Settings. Chỉ đổi danh sách scene build sau khi nhóm thống nhất scene khởi động thay thế.
-
-## Hợp đồng giữa các hệ thống
-
-### Nguyên tắc
-
-1. Interface/API dùng cho yêu cầu cần phản hồi; event dùng để thông báo việc đã xảy ra.
-2. Mỗi trạng thái chỉ có một chủ sở hữu. Health cập nhật HP; HUD chỉ đọc và hiển thị. Wave/Event Lock sở hữu trạng thái wave; enemy chỉ báo đã chết.
-3. Không để Player/Enemy/UI/Level phụ thuộc trực tiếp vào chi tiết triển khai nội bộ của nhau.
-4. Thay đổi hợp đồng trong `Core` phải được báo trước và tích hợp cùng các bên phụ thuộc.
-5. Đăng ký event trong `OnEnable`, hủy đăng ký trong `OnDisable`; tránh gọi tĩnh từ object đã bị hủy.
-
-### Luồng giao tiếp dự kiến
-
-| Từ | Đến | Giao tiếp |
+| Thành viên | Mã sinh viên | Phụ trách chính |
 |---|---|---|
-| Đạn/vụ nổ | Player, enemy, boss hoặc vật thể phá hủy | Gọi `IDamageable.TakeDamage(...)` |
-| Player Health/Inventory | HUD | Báo HP, mạng, vũ khí, đạn qua event; HUD không tự sửa gameplay |
-| Enemy/Boss | Wave/Event Lock | Báo bị hạ đúng một lần; không tự mở cổng hoặc tải scene |
-| Event Lock/Level | Game Flow | Báo khu vực/wave hoàn tất; Level không tự chuyển scene |
-| Game Flow | UI | Báo pause, game over, clear; UI gửi yêu cầu nút bấm tới Game Flow |
-| Pickup | Player/Inventory | Yêu cầu nhận vật phẩm và chỉ biến mất khi được chấp nhận |
+| **Trương Quang Việt Hoàng** *(Nhóm trưởng)* | `2351060450` | `Module_Player/` — Nhân vật Marco, di chuyển, vũ khí, đạn, hiệu ứng nổ, nhận sát thương & hồi sinh, Main Menu, HUD, Pause/Victory/GameOver, GameManager và AudioManager 
+| **Triệu Quang Hoàng** | `2351060449` | `Module_Enemies/` — Lính, xe, xe tăng, 3 Boss và hệ thống phase/đòn đánh |
+| **Lê Hữu Hiệu** | `2351060446` | `Module_Environment/` & `Game/Scenes/` — Thiết kế 3 màn chơi, camera, Event Lock, wave quái, checkpoint, con tin, thùng tiếp tế |
+| **Lê Thái Hiếu** | 
 
-Các hợp đồng hiện có mới là nền tảng ban đầu. Chữ ký cụ thể và điều kiện như HP giới hạn `0..Maximum`, chết chỉ báo một lần, cách phân loại nguồn sát thương cần được thống nhất khi triển khai từng tính năng; không giả định những hành vi đó đã tự có trong các file hiện tại.
+---
 
-## Quy trình làm việc và Git
+## Quy ước Git & Unity
 
-### Quy tắc phối hợp
+- Luôn cài đặt và bật Git LFS (`git lfs install`) trước khi clone/pull.
+- Commit asset Unity luôn đi kèm file `.meta` tương ứng; đổi tên hoặc di chuyển file bên trong Unity Editor để không mất GUID tham chiếu.
+- Không commit các thư mục sinh tự động như `Library/`, `Temp/`, `Logs/`, `obj/`, `Build/`, `UserSettings/`.
+- Khi làm tính năng mới, tách nhánh ngắn (`feature/...`, `fix/...`) và kiểm tra scene/prefab tránh xung đột YAML khi merge vào `main`.
 
-1. Chia task theo chức năng và module sở hữu; mỗi file/scene có một người chịu trách nhiệm chính.
-2. Làm và kiểm tra trong sandbox cá nhân bằng placeholder, không chờ asset hoặc scene của thành viên khác.
-3. Bàn giao prefab/script kèm dependency, cách setup, các event/interface dùng và các bước kiểm tra.
-4. Tích hợp từng luồng nhỏ: ví dụ Player nhận damage và HUD đổi HP; wave hết địch và Event Lock mở; boss chết và màn chơi clear.
-5. Scene chính, Input Actions, Tag/Layer, Build Settings, `Core` và prefab dùng chung cần báo nhóm trước khi sửa.
+---
 
-### Git và Unity
+## Tài liệu liên quan
 
-- Mỗi task dùng nhánh ngắn hạn, ví dụ `feature/player-combat`, `feature/boss-hunter`, `feature/level-event-lock`, `fix/hud-ammo`.
-- Không commit trực tiếp lên `main`; tạo Pull Request nhỏ, mô tả thay đổi và cách kiểm thử; nhờ thành viên khác review.
-- Commit asset Unity cùng file `.meta`; đổi tên/di chuyển asset bằng Unity Editor, không xóa hoặc tạo lại `.meta`.
-- Không đưa `Library/`, `Temp/`, `Logs/`, `obj/`, `Build/`, `UserSettings/`, file IDE hoặc scene sandbox vào commit.
-- Không sửa scene chính đồng thời. Nếu có xung đột prefab/scene, báo owner file và giải quyết trong Unity Editor; không chọn mù `ours` hoặc `theirs`.
-- Dùng Unity Version Control / Smart Merge khi giải quyết YAML conflict nếu có công cụ phù hợp.
-- Cài Git LFS và chạy `git lfs install` trước khi clone; không commit file LFS pointer thay cho nội dung asset.
-
-### Trạng thái GitHub
-
-Tại thời điểm README này được cập nhật, thư mục project hiện tại **chưa có `.git` và chưa có remote GitHub**. Vì vậy chưa thể clone/pull từ repo này. Nhóm trưởng cần tạo hoặc chọn repository, cấp quyền thành viên, push các file nguồn Unity (`Assets` và `.meta`, `Packages`, `ProjectSettings`, `.gitignore`, `.gitattributes`, README và tài liệu) rồi cung cấp URL clone. Không push thư mục cache/build nêu trên.
-
-## Tình trạng và việc còn thiếu
-
-- [x] Cấu trúc module `Core`, `Module_Player`, `Module_Enemies`, `Module_Environment`, `Module_SystemUI`, `Game/Scenes`.
-- [x] Bước đầu có `WeaponData`, `IDamageable`, `GameEvents`, `PlayerEvents`.
-- [ ] Tạo các scene sandbox cá nhân và gameplay scripts/prefabs cho từng module.
-- [ ] Tạo asset WeaponData cho từng loại súng và kiểm thử với chỉ số thiết kế.
-- [ ] Tạo scene chính `MainMenu`, `Level_01`, `Level_02`, `Level_03`; cập nhật Build Settings sau khi thống nhất.
-- [ ] Khởi tạo/kết nối GitHub remote, push commit ban đầu và kiểm thử clone + Git LFS trên máy thành viên.
-- [ ] Các ảnh được tham chiếu trong `METAL REBELS.md` hiện chưa có trong project; cần bổ sung nếu muốn hình minh họa hiển thị trên GitHub.
-- [ ] Xác nhận các package prerelease trong `Packages/manifest.json` có cần cho game và hoạt động trên máy tất cả thành viên.
-- [ ] Đổi `companyName: DefaultCompany` và cấu hình application identifier trước khi đóng gói bản phát hành.
-
-## Tài liệu tham khảo
-
-- [WORKFLOW.md](./WORKFLOW.md): quy chuẩn phối hợp, quyền sở hữu và hợp đồng làm việc.
-- [METAL REBELS.md](./METAL%20REBELS.md): đề cương môn học, gameplay, cơ chế, cốt truyện và chỉ số thiết kế.
-
+- [WORKFLOW.md](./WORKFLOW.md): Quy chuẩn phối hợp, quyền sở hữu module và hợp đồng giao tiếp hệ thống.
+- [METAL REBELS.md](./METAL%20REBELS.md): Đề cương chi tiết cốt truyện, gameplay và thông số thiết kế.
