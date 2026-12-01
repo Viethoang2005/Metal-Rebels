@@ -23,16 +23,54 @@ namespace MetalRebels.Module_Environment
         private Vector3 openPosition;
         private Coroutine moveCoroutine;
 
+        public float ColliderHalfWidth
+        {
+            get
+            {
+                if (barrierCollider is BoxCollider2D box)
+                {
+                    return Mathf.Abs(box.size.x * transform.lossyScale.x) * 0.5f;
+                }
+                return barrierCollider != null ? barrierCollider.bounds.extents.x : 0.3f;
+            }
+        }
+
         private void Awake()
         {
             if (barrierCollider == null) barrierCollider = GetComponent<Collider2D>();
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
+
+            if (barrierCollider != null)
+            {
+                // Tránh người chơi bị dính/lơ lửng khi nhảy giữ nút di chuyển tì vào rào chắn
+                barrierCollider.sharedMaterial = new PhysicsMaterial2D("Barrier_ZeroFriction")
+                {
+                    friction = 0f,
+                    bounciness = 0f
+                };
+
+                // Cho phép quái từ ngoài mép màn hình tiến vào đấu trường trong lúc khóa màn
+                int enemyMask = LayerMask.GetMask("Enemy_Biker", "Enemy_Rifle", "Enemy_Tank");
+                if (enemyMask != 0)
+                {
+                    barrierCollider.excludeLayers |= enemyMask;
+                }
+            }
 
             closedPosition = transform.position;
             openPosition = closedPosition - new Vector3(0f, moveDistance, 0f);
 
             // Khởi đầu ở trạng thái mở
             SetOpenImmediate();
+        }
+
+        public void SetHorizontalPosition(float worldX)
+        {
+            Vector3 pos = transform.position;
+            pos.x = worldX;
+            transform.position = pos;
+            closedPosition.x = worldX;
+            openPosition.x = worldX;
         }
 
         public void Close()

@@ -22,6 +22,12 @@ namespace MetalRebels.UI
         [Header("HUD Nhiệm vụ (Góc trên phải)")]
         [SerializeField] private TextMeshProUGUI missionTitleText;
 
+        [Header("Thanh máu Boss (Giữa phía trên)")]
+        [SerializeField] private GameObject bossHealthPanel;
+        [SerializeField] private Slider bossHpSlider;
+        [SerializeField] private TextMeshProUGUI bossNameText;
+        [SerializeField] private TextMeshProUGUI bossHpText;
+
         [Header("Các bảng Popup trong màn chơi")]
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private GameObject gameOverPanel;
@@ -37,6 +43,8 @@ namespace MetalRebels.UI
             PlayerEvents.OnWeaponChanged += UpdateWeaponUI;
             PlayerEvents.OnAmmoChanged += UpdateAmmoUI;
             PlayerEvents.OnGrenadeChanged += UpdateGrenadeUI;
+            PlayerEvents.OnBossHealthChanged += UpdateBossHealthUI;
+            PlayerEvents.OnBossHealthVisibleChanged += SetBossHealthVisible;
         }
 
         private void OnDisable()
@@ -46,6 +54,8 @@ namespace MetalRebels.UI
             PlayerEvents.OnWeaponChanged -= UpdateWeaponUI;
             PlayerEvents.OnAmmoChanged -= UpdateAmmoUI;
             PlayerEvents.OnGrenadeChanged -= UpdateGrenadeUI;
+            PlayerEvents.OnBossHealthChanged -= UpdateBossHealthUI;
+            PlayerEvents.OnBossHealthVisibleChanged -= SetBossHealthVisible;
         }
 
         private void Start()
@@ -53,6 +63,7 @@ namespace MetalRebels.UI
             if (pausePanel != null) pausePanel.SetActive(false);
             if (gameOverPanel != null) gameOverPanel.SetActive(false);
             if (victoryPanel != null) victoryPanel.SetActive(false);
+            if (bossHealthPanel != null) bossHealthPanel.SetActive(false);
 
             // Tự động đặt tên nhiệm vụ theo scene hiện tại
             if (missionTitleText != null)
@@ -114,6 +125,7 @@ namespace MetalRebels.UI
 
         public void ShowGameOverPanel()
         {
+            if (bossHealthPanel != null) bossHealthPanel.SetActive(false);
             if (pausePanel != null) pausePanel.SetActive(false);
             if (victoryPanel != null) victoryPanel.SetActive(false);
             if (gameOverPanel != null) gameOverPanel.SetActive(true);
@@ -121,6 +133,7 @@ namespace MetalRebels.UI
 
         public void ShowVictoryPanel()
         {
+            if (bossHealthPanel != null) bossHealthPanel.SetActive(false);
             if (pausePanel != null) pausePanel.SetActive(false);
             if (gameOverPanel != null) gameOverPanel.SetActive(false);
             if (victoryPanel != null) 
@@ -186,6 +199,35 @@ namespace MetalRebels.UI
         {
             if (grenadeText != null)
                 grenadeText.text = maxGrenades > 0 ? $"{currentGrenades}/{maxGrenades}" : $"{currentGrenades}";
+        }
+
+        private void SetBossHealthVisible(bool visible)
+        {
+            if (bossHealthPanel != null)
+            {
+                bossHealthPanel.SetActive(visible);
+            }
+        }
+
+        private void UpdateBossHealthUI(string bossName, int currentHp, int maxHp)
+        {
+            if (bossHealthPanel != null && !bossHealthPanel.activeSelf)
+            {
+                bossHealthPanel.SetActive(true);
+            }
+            if (bossNameText != null && !string.IsNullOrEmpty(bossName))
+            {
+                bossNameText.text = bossName;
+            }
+            if (bossHpSlider != null)
+            {
+                bossHpSlider.maxValue = Mathf.Max(1, maxHp);
+                bossHpSlider.value = Mathf.Clamp(currentHp, 0, maxHp);
+            }
+            if (bossHpText != null)
+            {
+                bossHpText.text = $"{Mathf.Max(0, currentHp)}/{maxHp}";
+            }
         }
     }
 }

@@ -248,13 +248,14 @@ public class MainMenuSceneBuilder
         GameObject guideTitleObj = CreateEmptyUI(rightCol.transform, "SectionTitle", new Vector2(0f, 180f), new Vector2(480f, 45f));
         CreateTMP(guideTitleObj.transform, "Text", "HƯỚNG DẪN PHÍM THAO TÁC", 23, FontStyles.Bold, new Color(0.22f, 0.74f, 0.97f, 1f), TextAlignmentOptions.Left, fontAsset);
 
-        CreateKeyRow(rightCol.transform, new Vector2(0f, 126f),  "A / D",         "Di chuyển sang trái / phải", fontAsset);
-        CreateKeyRow(rightCol.transform, new Vector2(0f, 80f),   "W",             "Ngắm bắn lên trên", fontAsset);
-        CreateKeyRow(rightCol.transform, new Vector2(0f, 34f),   "S",             "Ngắm bắn xuống dưới", fontAsset);
-        CreateKeyRow(rightCol.transform, new Vector2(0f, -12f),  "C",             "Ngồi né đạn", fontAsset);
-        CreateKeyRow(rightCol.transform, new Vector2(0f, -58f),  "SPACE",         "Nhảy vượt chướng ngại vật", fontAsset);
-        CreateKeyRow(rightCol.transform, new Vector2(0f, -104f), "G",             "Ném lựu đạn", fontAsset);
-        CreateKeyRow(rightCol.transform, new Vector2(0f, -150f), "1 / 2 / 3 / 4", "Đổi vũ khí chiến đấu", fontAsset);
+        CreateKeyRow(rightCol.transform, new Vector2(0f, 132f),  "A / D",         "Di chuyển (hoặc Mũi tên Trái / Phải)", fontAsset);
+        CreateKeyRow(rightCol.transform, new Vector2(0f, 91f),   "W",             "Ngắm lên trên (hoặc Mũi tên Lên)", fontAsset);
+        CreateKeyRow(rightCol.transform, new Vector2(0f, 50f),   "S",             "Ngắm xuống dưới (hoặc Mũi tên Xuống)", fontAsset);
+        CreateKeyRow(rightCol.transform, new Vector2(0f, 9f),    "C",             "Ngồi né đạn", fontAsset);
+        CreateKeyRow(rightCol.transform, new Vector2(0f, -32f),  "SPACE",         "Nhảy vượt chướng ngại vật", fontAsset);
+        CreateKeyRow(rightCol.transform, new Vector2(0f, -73f),  "G",             "Ném lựu đạn", fontAsset);
+        CreateKeyRow(rightCol.transform, new Vector2(0f, -114f), "E",             "Giải cứu con tin", fontAsset);
+        CreateKeyRow(rightCol.transform, new Vector2(0f, -155f), "1 / 2 / 3 / 4", "Đổi vũ khí chiến đấu", fontAsset);
         CreateKeyRow(rightCol.transform, new Vector2(0f, -196f), "J / R / ESC",   "Bắn súng / Nạp đạn / Tạm dừng", fontAsset);
 
         settingsPanel.SetActive(false);
@@ -559,12 +560,12 @@ public class MainMenuSceneBuilder
 
     private static void CreateKeyRow(Transform parent, Vector2 pos, string keyText, string descText, TMP_FontAsset font)
     {
-        GameObject row = CreatePanel(parent, "KeyRow_" + keyText, pos, new Vector2(480f, 40f), new Color(0.07f, 0.11f, 0.17f, 0.95f));
+        GameObject row = CreatePanel(parent, "KeyRow_" + keyText, pos, new Vector2(480f, 36f), new Color(0.07f, 0.11f, 0.17f, 0.95f));
 
-        GameObject badge = CreatePanel(row.transform, "KeyBadge", new Vector2(-155f, 0f), new Vector2(148f, 30f), new Color(0.16f, 0.24f, 0.36f, 1f));
+        GameObject badge = CreatePanel(row.transform, "KeyBadge", new Vector2(-155f, 0f), new Vector2(148f, 28f), new Color(0.16f, 0.24f, 0.36f, 1f));
         CreateTMP(badge.transform, "Key", keyText, 15, FontStyles.Bold, new Color(1f, 0.78f, 0.20f, 1f), TextAlignmentOptions.Center, font);
 
-        var descTMP = CreateTMP(row.transform, "Desc", descText, 17, FontStyles.Normal, new Color(0.88f, 0.92f, 0.97f, 1f), TextAlignmentOptions.Left, font);
+        var descTMP = CreateTMP(row.transform, "Desc", descText, 15.5f, FontStyles.Normal, new Color(0.88f, 0.92f, 0.97f, 1f), TextAlignmentOptions.Left, font);
         descTMP.margin = new Vector4(180f, 0f, 10f, 0f);
     }
 

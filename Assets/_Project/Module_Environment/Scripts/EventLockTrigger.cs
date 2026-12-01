@@ -107,6 +107,9 @@ namespace MetalRebels.Module_Environment
                 cameraFollow.LockAt(lockPos);
             }
 
+            // Căn 2 rào chắn sát mép màn hình camera để người chơi đi/nhảy tới tận rìa màn hình mới bị chặn
+            AlignBarriersToCameraEdges(lockPos.x);
+
             // Đóng rào chắn
             if (leftBarrier != null) leftBarrier.Close();
             if (rightBarrier != null) rightBarrier.Close();
@@ -129,6 +132,22 @@ namespace MetalRebels.Module_Environment
             else
             {
                 fallbackTimer = fallbackLockDuration;
+            }
+        }
+
+        private void AlignBarriersToCameraEdges(float centerX)
+        {
+            Camera cam = Camera.main;
+            if (cam == null || !cam.orthographic) return;
+
+            float halfWidth = cam.orthographicSize * cam.aspect;
+            if (leftBarrier != null)
+            {
+                leftBarrier.SetHorizontalPosition(centerX - halfWidth - leftBarrier.ColliderHalfWidth);
+            }
+            if (rightBarrier != null)
+            {
+                rightBarrier.SetHorizontalPosition(centerX + halfWidth + rightBarrier.ColliderHalfWidth);
             }
         }
 

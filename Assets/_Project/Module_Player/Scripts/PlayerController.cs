@@ -124,6 +124,15 @@ namespace MetalRebels.Player
                 originalColliderOffset = capsuleCollider.offset;
             }
 
+            // Đặt ma sát = 0 để nhân vật không bị dính/lơ lửng khi nhảy tì vào rào chắn hoặc tường
+            PhysicsMaterial2D zeroFrictionMaterial = new PhysicsMaterial2D("Player_ZeroFriction")
+            {
+                friction = 0f,
+                bounciness = 0f
+            };
+            if (boxCollider != null) boxCollider.sharedMaterial = zeroFrictionMaterial;
+            if (capsuleCollider != null) capsuleCollider.sharedMaterial = zeroFrictionMaterial;
+
             EnsureVisibleRenderer();
         }
 

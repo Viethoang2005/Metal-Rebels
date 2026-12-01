@@ -59,5 +59,15 @@ namespace MetalRebels.Core.Events
         public static Action<bool> OnBossBattleChanged;
 
         public static void TriggerBossBattleChanged(bool isFighting) => OnBossBattleChanged?.Invoke(isFighting);
+
+        // Thanh máu Boss: (Tên Boss, Máu hiện tại, Máu tối đa) & Ẩn/Hiện thanh máu Boss
+        public static Action<string, int, int> OnBossHealthChanged;
+        public static Action<bool> OnBossHealthVisibleChanged;
+
+        public static void TriggerBossHealthChanged(string bossName, int currentHp, int maxHp)
+            => OnBossHealthChanged?.Invoke(bossName, currentHp, maxHp);
+
+        public static void TriggerBossHealthVisibleChanged(bool visible)
+            => OnBossHealthVisibleChanged?.Invoke(visible);
     }
 }

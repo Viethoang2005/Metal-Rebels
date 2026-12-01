@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using MetalRebels.Core.Events;
 using MetalRebels.Core.Interfaces;
 
 public class EnemyHealth : MonoBehaviour, IDamageable
@@ -14,6 +15,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     public GameObject wreckPrefab;
     [Tooltip("Dành cho Boss1: bật nếu hình xác nhìn sang trái khi Scale X của root dương. Tính cả Flip X đã đặt trong prefab.")]
     public bool wreckFacesLeft;
+    [Tooltip("Tên hiển thị trên thanh máu Boss (để trống sẽ tự đặt theo loại Boss).")]
+    public string bossDisplayName = "";
     public GameObject[] dropItems;
     [Range(0f, 100f)] public float dropRate = 25f;
 
@@ -37,6 +40,20 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     void Start()
     {
         IgnorePlayerCollisionsIfBoss();
+        if (IsBoss())
+        {
+            PlayerEvents.TriggerBossHealthVisibleChanged(true);
+            PlayerEvents.TriggerBossHealthChanged(GetBossDisplayName(), Mathf.Max(0, currentHP), maxHP);
+        }
+    }
+
+    private string GetBossDisplayName()
+    {
+        if (!string.IsNullOrWhiteSpace(bossDisplayName)) return bossDisplayName;
+        if (GetComponent<Boss1AI>() != null) return "Viper";
+        if (GetComponent<Boss2AI>() != null) return "Cabrakan";
+        if (GetComponent<Boss3AI>() != null) return "PROJECT TITAN";
+        return "BOSS";
     }
 
     void Update()
@@ -93,6 +110,10 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         currentHP -= damage;
         OnHealthPercentChanged?.Invoke((float)currentHP / maxHP);
+        if (IsBoss())
+        {
+            PlayerEvents.TriggerBossHealthChanged(GetBossDisplayName(), Mathf.Max(0, currentHP), maxHP);
+        }
 
         if (spriteRenderer != null)
         {
@@ -162,7 +183,8 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         if (IsBoss())
         {
-            MetalRebels.Core.Events.GameEvents.OnBossKilled?.Invoke();
+            PlayerEvents.TriggerBossHealthVisibleChanged(false);
+            GameEvents.OnBossKilled?.Invoke();
         }
 
         // Let Boss 3 stop its attacks before EnemyHealth creates the death FX and wreck.
@@ -224,5 +246,13 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         // Xóa enemy gốc, giữ các hiệu ứng vừa tạo.
         Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (IsBoss())
+        {
+            PlayerEvents.TriggerBossHealthVisibleChanged(false);
+        }
     }
 }

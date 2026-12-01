@@ -70,6 +70,17 @@ public class GameHUDBuilder
         CreateTMP(pauseBtnObj.transform, "Text", Vector2.zero, new Vector2(58f, 58f), "II", 22, FontStyles.Bold, Color.white, TextAlignmentOptions.Center, fontAsset);
         UnityEventTools.AddPersistentListener(pauseHudBtn.onClick, hud.TogglePauseMenu);
 
+        // 2B. THANH MÁU BOSS (Giữa PlayerHUD và Active Mission, ngay dưới banner BOSS ARENA LOCKED)
+        GameObject bossHealthBox = CreatePanel(canvasObj.transform, "BossHealthBox", new Vector2(0f, 415f), new Vector2(540f, 62f), new Color(0.06f, 0.09f, 0.14f, 0.90f));
+        CreatePanel(bossHealthBox.transform, "TopAccent", new Vector2(0f, 29f), new Vector2(540f, 4f), new Color(0.94f, 0.22f, 0.22f, 1f));
+        var bossNameTMP = CreateTMP(bossHealthBox.transform, "BossNameText", new Vector2(-130f, 12f), new Vector2(260f, 24f), "BOSS", 15, FontStyles.Bold, new Color(0.97f, 0.44f, 0.44f, 1f), TextAlignmentOptions.Left, fontAsset);
+        var bossHpTMP = CreateTMP(bossHealthBox.transform, "BossHPText", new Vector2(130f, 12f), new Vector2(240f, 24f), "600/600", 15, FontStyles.Bold, Color.white, TextAlignmentOptions.Right, fontAsset);
+        Slider bossHpSlider = CreateHPBar(bossHealthBox.transform, new Vector2(0f, -13f), new Vector2(500f, 18f));
+        bossHpSlider.name = "BossHPSlider";
+        var bossFillImg = bossHpSlider.fillRect.GetComponent<Image>();
+        if (bossFillImg != null) bossFillImg.color = new Color(0.92f, 0.20f, 0.20f, 1f);
+        bossHealthBox.SetActive(false);
+
         // 3. PAUSE MENU PANEL
         GameObject pausePanel = CreateOverlayWindow(canvasObj.transform, "PausePanel", "TRÒ CHƠI TẠM DỪNG", "NHẤN ESC HOẶC CHỌN THAO TÁC BÊN DƯỚI", new Color(0.22f, 0.74f, 0.97f, 1f), new Vector2(720f, 500f), fontAsset);
         Transform pauseWin = pausePanel.transform.Find("Window");
@@ -119,6 +130,11 @@ public class GameHUDBuilder
         so.FindProperty("infinityAmmoIcon").objectReferenceValue = infIconObj;
         so.FindProperty("grenadeText").objectReferenceValue = grenadeTMP;
         so.FindProperty("missionTitleText").objectReferenceValue = missionTitleTMP;
+
+        so.FindProperty("bossHealthPanel").objectReferenceValue = bossHealthBox;
+        so.FindProperty("bossHpSlider").objectReferenceValue = bossHpSlider;
+        so.FindProperty("bossNameText").objectReferenceValue = bossNameTMP;
+        so.FindProperty("bossHpText").objectReferenceValue = bossHpTMP;
 
         so.FindProperty("pausePanel").objectReferenceValue = pausePanel;
         so.FindProperty("gameOverPanel").objectReferenceValue = gameOverPanel;
