@@ -25,12 +25,58 @@ public class EnemyHealth : MonoBehaviour, IDamageable
     private Coroutine flashRoutine;
     private bool bossLooksRight;
     private bool deathCompleted;
+    private bool playerCollisionIgnored;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
         currentHP = maxHP;
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         if (spriteRenderer != null) originalColor = spriteRenderer.color;
+    }
+
+    void Start()
+    {
+        IgnorePlayerCollisionsIfBoss();
+    }
+
+    void Update()
+    {
+        if (!playerCollisionIgnored)
+        {
+            IgnorePlayerCollisionsIfBoss();
+        }
+    }
+
+    private bool IsBoss()
+    {
+        return GetComponent<Boss1AI>() != null
+            || GetComponent<Boss2AI>() != null
+            || GetComponent<Boss3AI>() != null
+            || GetComponent<BossController>() != null;
+    }
+
+    private void IgnorePlayerCollisionsIfBoss()
+    {
+        if (playerCollisionIgnored || !IsBoss()) return;
+
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null) return;
+
+        Collider2D[] bossColliders = GetComponentsInChildren<Collider2D>(true);
+        Collider2D[] playerColliders = player.GetComponentsInChildren<Collider2D>(true);
+        if (bossColliders.Length == 0 || playerColliders.Length == 0) return;
+
+        foreach (Collider2D bossCol in bossColliders)
+        {
+            if (bossCol == null || bossCol.isTrigger) continue;
+            foreach (Collider2D playerCol in playerColliders)
+            {
+                if (playerCol == null || playerCol.isTrigger) continue;
+                Physics2D.IgnoreCollision(bossCol, playerCol, true);
+            }
+        }
+
+        playerCollisionIgnored = true;
     }
 
     public void TakeDamage(int damage)
@@ -114,11 +160,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
             ((transform.TransformVector(Vector3.right).x >= 0f) != boss.spriteFacesLeft);
         OnEnemyDied?.Invoke();
 
-        bool isBoss = boss != null
-            || GetComponent<Boss2AI>() != null
-            || GetComponent<Boss3AI>() != null
-            || GetComponent<BossController>() != null;
-        if (isBoss)
+        if (IsBoss())
         {
             MetalRebels.Core.Events.GameEvents.OnBossKilled?.Invoke();
         }

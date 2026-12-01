@@ -135,7 +135,13 @@ public class Boss1Jump : MonoBehaviour
                 Mathf.Max(0.02f, bounds.size.y - 0.06f));
             bool blocked = false;
             foreach (Collider2D other in Physics2D.OverlapBoxAll(center, size, 0f))
-                if (!other.isTrigger && !other.transform.IsChildOf(transform)) { blocked = true; break; }
+            {
+                if (other.isTrigger || other.transform.IsChildOf(transform)) continue;
+                if (Boss3AI.IsTagged(other.transform, "Player")) continue;
+                if (bodyCollider != null && Physics2D.GetIgnoreCollision(bodyCollider, other)) continue;
+                blocked = true;
+                break;
+            }
             if (blocked) return false;
             // Check support under both edges so the boss does not aim at a platform edge.
             foreach (float side in new[] { -1f, 1f })

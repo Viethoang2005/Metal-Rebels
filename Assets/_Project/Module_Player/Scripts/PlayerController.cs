@@ -291,12 +291,14 @@ namespace MetalRebels.Player
 
         private bool HasValidOverlap(Vector2 position, float radius, LayerMask layerMask)
         {
+            Collider2D playerCol = boxCollider != null ? (Collider2D)boxCollider : capsuleCollider;
             int count = Physics2D.OverlapCircle(position, radius, CreateSolidFilter(layerMask), overlapResults);
             for (int i = 0; i < count; i++)
             {
                 Collider2D hit = overlapResults[i];
                 overlapResults[i] = null;
-                if (hit != null && !hit.isTrigger && hit.attachedRigidbody != rb)
+                if (hit != null && !hit.isTrigger && hit.attachedRigidbody != rb
+                    && (playerCol == null || !Physics2D.GetIgnoreCollision(playerCol, hit)))
                 {
                     return true;
                 }
