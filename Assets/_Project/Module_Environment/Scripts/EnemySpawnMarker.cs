@@ -51,6 +51,15 @@ namespace MetalRebels.Module_Environment
             return spawnedInstance;
         }
 
+        public void Despawn()
+        {
+            if (spawnedInstance != null)
+            {
+                Destroy(spawnedInstance);
+                spawnedInstance = null;
+            }
+        }
+
         private void OnDrawGizmosSelected()
         {
             if (Application.isPlaying) return;

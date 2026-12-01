@@ -33,6 +33,7 @@ namespace MetalRebels.Module_Environment
         private bool isLocked = false;
         private float clearBannerTimer = 0f;
         private float fallbackTimer = 0f;
+        private EnemySpawnMarker activeBossMarker;
 
         private void Start()
         {
@@ -52,6 +53,7 @@ namespace MetalRebels.Module_Environment
             {
                 GameEvents.OnBossKilled += HandleWavesCleared;
             }
+            PlayerEvents.OnPlayerRespawned += HandlePlayerRespawned;
         }
 
         private void Update()
@@ -80,6 +82,7 @@ namespace MetalRebels.Module_Environment
             {
                 GameEvents.OnBossKilled -= HandleWavesCleared;
             }
+            PlayerEvents.OnPlayerRespawned -= HandlePlayerRespawned;
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -175,7 +178,42 @@ namespace MetalRebels.Module_Environment
 
             if (marker != null)
             {
+                activeBossMarker = marker;
                 marker.Spawn();
+            }
+        }
+
+        private void HandlePlayerRespawned()
+        {
+            if (!isLocked) return;
+
+            isLocked = false;
+            isTriggered = false;
+            fallbackTimer = 0f;
+            clearBannerTimer = 0f;
+
+            // Mở khóa camera để quay lại theo dõi người chơi ở Checkpoint
+            if (cameraFollow != null)
+            {
+                cameraFollow.Unlock();
+            }
+
+            // Mở lại rào chắn để người chơi có thể tiến vào lại khu vực
+            if (leftBarrier != null) leftBarrier.Open();
+            if (rightBarrier != null) rightBarrier.Open();
+
+            if (isBossArena)
+            {
+                PlayerEvents.TriggerBossBattleChanged(false);
+                if (activeBossMarker != null)
+                {
+                    activeBossMarker.Despawn();
+                    activeBossMarker = null;
+                }
+            }
+            else if (waveManager != null)
+            {
+                waveManager.StopWaves();
             }
         }
 
